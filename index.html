@@ -966,6 +966,34 @@ async function recordSegmentFromElement(urls, ring, onTick, sharedCtx) {
   }
 }
 
+// سفاري بيرجّع decoderConfig.description كوصف ESDS كامل متداخل بدل AudioSpecificConfig الخام،
+// و mp4-muxer بيحطه في esds زي ما هو — الملف الناتج بيبان سليم بس iOS و ffmpeg بيرفضوا فك الترميز (AOT 0) والصوت بيطلع صامت.
+// هنا بنستخرج الـ ASC الخام (حمولة وصف 0x05) قبل التغليف؛ أي شكل تاني بنسيبه زي ما هو.
+function normalizeAacDescription(desc) {
+  if (!desc) return desc;
+  let b;
+  if (desc instanceof ArrayBuffer) b = new Uint8Array(desc);
+  else if (ArrayBuffer.isView(desc)) b = new Uint8Array(desc.buffer, desc.byteOffset, desc.byteLength);
+  else return desc;
+  if (b.length <= 4 || b[0] !== 0x03) return desc; // وصف ASC خام (شكل كروم) — مفيش داعي للمساس بيه
+  const stack = [[0, b.length]];
+  while (stack.length) {
+    const [s, e] = stack.pop();
+    let p = s;
+    while (p + 2 <= e) {
+      const tag = b[p]; p++;
+      let len = 0;
+      for (let lb = 0; lb < 4 && p < e; lb++) { const c = b[p++]; len = (len << 7) | (c & 0x7f); if (!(c & 0x80)) break; }
+      if (p + len > e) break;
+      if (tag === 0x05) return b.slice(p, p + len); // الـ AudioSpecificConfig الخام
+      if (tag === 0x03) stack.push([p + 3, p + len]); // عدّي ES_ID (2) + flags (1)
+      else if (tag === 0x04) stack.push([p + 13, p + len]); // عدّي الحقول الثابتة بتاعة DecoderConfigDescriptor
+      p += len;
+    }
+  }
+  return desc; // شكل مش متعارف عليه — سيبه زي ما هو بدل ما نكسّر متصفح شغّال
+}
+
 async function encodeAacWebCodecs(buf) {
   if (typeof AudioEncoder === 'undefined' || typeof Mp4Muxer === 'undefined') return null;
   const sampleRate = buf.sampleRate;
@@ -982,7 +1010,12 @@ async function encodeAacWebCodecs(buf) {
   });
   let encErr = null;
   const encoder = new AudioEncoder({
-    output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+    output: (chunk, meta) => {
+      if (meta && meta.decoderConfig && meta.decoderConfig.description) {
+        meta = { ...meta, decoderConfig: { ...meta.decoderConfig, description: normalizeAacDescription(meta.decoderConfig.description) } };
+      }
+      muxer.addAudioChunk(chunk, meta);
+    },
     error: (e) => { encErr = e; }
   });
   encoder.configure(config);
