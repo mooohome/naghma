@@ -362,7 +362,7 @@ async function tikwmLookup(u) {
     });
     const audioDur = (x.music_info && x.music_info.duration) || x.duration || 0;
     const vidUrl = sd || hd;
-    [['first', 'أول 30 ثانية'], ['second', 'تاني 30 ثانية'], ['last', 'آخر 30 ثانية']].forEach(([seg, segLabel]) => {
+    [['first', 'أول 27 ثانية'], ['second', 'تاني 27 ثانية'], ['middle', 'وسط 27 ثانية']].forEach(([seg, segLabel]) => {
       items.push({
         ringtone: { audioUrl: audio, altAudioUrl: vidUrl, cobaltSrc: u.toString(), segment: seg, duration: audioDur, videoDuration: x.duration || 0 },
         filename: safeName(`tiktok_${x.id || Date.now()}_ringtone.m4r`),
@@ -543,7 +543,7 @@ async function resolveCobalt(u, opts) {
       }
       if (!items.length) { lastErr = new Error('مفيش ملف في اللينك ده.'); continue; }
       if (!audioOnly) {
-        [['first', 'أول 30 ثانية'], ['second', 'تاني 30 ثانية'], ['last', 'آخر 30 ثانية']].forEach(([seg, segLabel]) => {
+        [['first', 'أول 27 ثانية'], ['second', 'تاني 27 ثانية'], ['middle', 'وسط 27 ثانية']].forEach(([seg, segLabel]) => {
           items.push({
             ringtone: { cobaltSrc: u.toString(), segment: seg },
             filename: 'ringtone.m4r',
@@ -811,7 +811,8 @@ function downloadBlob(blob, filename) {
 
 
 /* ============ نغمة الايفون (M4R) ============ */
-const RING_SECONDS = 30;
+const RING_SECONDS = 30; // حد مقطع «من اختيارك» — ما يتغيرش
+const PRESET_SECONDS = 27; // طول الاختيارات الجاهزة
 
 async function fetchArrayBufferWithProgress(url, onPct) {
   const resp = await fetch(url, { mode: 'cors' });
@@ -840,7 +841,7 @@ function computeSegment(dur, seconds, ring) {
   const segment = ring && ring.segment;
   let startSec = 0, takeSec = seconds;
   if (segment === 'second') startSec = dur > seconds + 5 ? seconds : 0;
-  if (segment === 'last') startSec = Math.max(0, dur - seconds);
+  if (segment === 'middle') startSec = Math.max(0, (dur - seconds) / 2);
   if (segment === 'custom') {
     startSec = Math.min(ring.customStart || 0, Math.max(0, dur - 1));
     takeSec = ring.customEnd ? ring.customEnd - startSec : seconds;
@@ -926,7 +927,7 @@ async function recordSegmentFromElement(urls, ring, onTick, sharedCtx) {
         });
         if (!got) continue;
       }
-      const seg = computeSegment(el.duration, RING_SECONDS, ring);
+      const seg = computeSegment(el.duration, PRESET_SECONDS, ring);
       const dest = ctx.createMediaStreamDestination();
       const srcNode = ctx.createMediaElementSource(el);
       srcNode.connect(dest);
@@ -1147,7 +1148,7 @@ async function makeRingtone(item, btn) {
       let durSec = ((srcVideoLen[si] && item.ringtone.videoDuration) ? item.ringtone.videoDuration : item.ringtone.duration) || 0;
       if (!durSec) durSec = await probeAudioDuration(arr.slice(0));
       if (durSec && durSec > 40) {
-        const seg = computeSegment(durSec, RING_SECONDS, item.ringtone);
+        const seg = computeSegment(durSec, PRESET_SECONDS, item.ringtone);
         const rate = arr.byteLength / durSec;
         const margin = 8;
         const from = Math.max(0, Math.floor((seg.startSec - (seg.startSec > 0 ? margin : 0)) * rate));
@@ -1169,7 +1170,7 @@ async function makeRingtone(item, btn) {
     let blob = null, stage = 'source';
     if (decoded) {
       stage = 'encode';
-      const trimmed = trimBuffer(ctx, decoded, RING_SECONDS, item.ringtone, baseSec);
+      const trimmed = trimBuffer(ctx, decoded, PRESET_SECONDS, item.ringtone, baseSec);
       setHint('بنحوّلها لنغمة…', '');
       blob = await encodeAacWebCodecs(trimmed);
       if (!blob) {
@@ -1188,7 +1189,7 @@ async function makeRingtone(item, btn) {
       throw new Error('المتصفح ده مش بيقدر يعمل ملف نغمة.');
     }
 
-    const segSuffix = item.ringtone.segment === 'second' ? '_30-60' : (item.ringtone.segment === 'last' ? '_last30' : (item.ringtone.segment === 'custom' ? '_custom' : '_first30'));
+    const segSuffix = item.ringtone.segment === 'second' ? '_27-54' : (item.ringtone.segment === 'middle' ? '_mid27' : (item.ringtone.segment === 'custom' ? '_custom' : '_first27'));
     const fname = safeName((item.filename || 'ringtone.m4r').replace(/\.[a-z0-9]+$/i, '') + segSuffix + '.m4r', 'ringtone.m4r');
     const file = new File([blob], fname, { type: 'audio/mp4' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1398,9 +1399,9 @@ if (location.hash === '#demo' || location.hash === '#demo-open') {
       { url: 'about:blank', filename: 'demo_720.mp4', label: 'الفيديو (720p)', note: '7 ميجا', demo: true },
       { url: 'about:blank', filename: 'demo_480.mp4', label: 'الفيديو (480p)', note: '4 ميجا', demo: true },
       { url: 'about:blank', filename: 'demo.mp3', label: 'الصوت بس (MP3)', note: 'من غير فيديو', demo: true },
-      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (أول 30 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'first' }, demo: true },
-      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (تاني 30 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'second' }, demo: true },
-      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (آخر 30 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'last' }, demo: true },
+      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (أول 27 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'first' }, demo: true },
+      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (تاني 27 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'second' }, demo: true },
+      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (وسط 27 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'middle' }, demo: true },
       { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (من اختيارك)', note: 'حدد البداية والنهاية بالثواني', ringtone: { audioUrl: 'about:blank', segment: 'custom' }, demo: true }
     ]
   }, 'https://tiktok.com/@example/video/123');
