@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نغمة — نغمة ايفون من أي فيديو</title>
+<meta name="theme-color" content="#0b1017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نغمة">
+<meta name="description" content="الصق لينك فيديو وحوّل صوته لنغمة ايفون (M4R) على تليفونك.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<style>
+:root{
+  --bg:#0b1017; --card:#141c26; --card2:#1a2430; --line:#243242;
+  --text:#e9f0f7; --muted:#8fa0b3; --accent:#3ddc97; --accent-d:#29b57c;
+  --err:#ff6b6b; --ok:#3ddc97; --warn:#f5b53f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+  min-height:100vh; padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.logo{
+  width:48px;height:48px;border-radius:14px;flex:none;
+  background:linear-gradient(145deg,var(--accent),var(--accent-d));
+  display:flex;align-items:center;justify-content:center;color:#07130d;
+}
+.titles h1{font-size:26px;font-weight:800;letter-spacing:.2px}
+.titles p{color:var(--muted);font-size:14px;margin-top:2px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:16px;margin-bottom:14px;
+}
+.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.field{display:flex;gap:8px}
+.field input{
+  flex:1;min-width:0;background:var(--card2);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;color:var(--text);font-size:16px;outline:none;
+}
+.field input:focus{border-color:var(--accent)}
+button{font-family:inherit;cursor:pointer;border:none;-webkit-tap-highlight-color:transparent}
+.ghost{
+  background:var(--card2);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:0 14px;font-size:14px;flex:none;
+}
+.primary{
+  width:100%;margin-top:12px;background:var(--accent);color:#07130d;
+  font-size:17px;font-weight:700;border-radius:14px;padding:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.primary:active{background:var(--accent-d)}
+.primary:disabled{opacity:.65}
+.spin{
+  width:16px;height:16px;border-radius:50%;flex:none;
+  border:2px solid rgba(0,0,0,.25);border-top-color:#07130d;
+  animation:sp .7s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+.hint.err{color:var(--err)}
+.hint.ok{color:var(--ok)}
+.hidden{display:none}
+.result .meta{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.result .meta b{font-size:15px;line-height:1.5;word-break:break-word}
+.result .meta span{color:var(--muted);font-size:13px}
+.opt{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:10px 12px;margin-bottom:8px;
+}
+.opt .r{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.opt .r b{font-size:14px}
+.opt .r small{color:var(--muted);font-size:12px}
+.dl{
+  background:var(--accent);color:#07130d;font-weight:700;font-size:14px;
+  border-radius:10px;padding:9px 18px;flex:none;
+}
+.dl:disabled{opacity:.6}
+.bar{height:5px;background:var(--card2);border-radius:99px;overflow:hidden;margin:2px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .15s}
+.qbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
+.qbar .ql{font-size:12px;color:var(--muted);margin-left:2px}
+.chip{
+  background:var(--card2);border:1px solid var(--line);color:var(--text);
+  border-radius:99px;padding:6px 12px;font-size:12px;font-weight:600;
+}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#07130d}
+.chip:disabled{opacity:.6}
+.rinputs{display:flex;gap:6px;align-items:center}
+.rinputs input{
+  width:64px;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:8px 6px;color:var(--text);font-size:14px;text-align:center;outline:none;
+}
+.rinputs input:focus{border-color:var(--accent)}
+.rinputs span{color:var(--muted);font-size:12px}
+details.more{margin-top:2px}
+details.more summary{
+  list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:11px 12px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text);
+}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary .chev{transition:transform .15s;font-size:12px;color:var(--muted)}
+details.more[open] summary .chev{transform:rotate(180deg)}
+details.more .rest{padding-top:8px}
+.platforms h2{font-size:16px;margin-bottom:10px}
+.plist{list-style:none}
+.plist li{
+  display:flex;align-items:center;gap:10px;padding:8px 2px;
+  border-bottom:1px solid var(--line);font-size:14px;
+}
+.plist li:last-child{border-bottom:none}
+.plist b{flex:1;font-weight:600}
+.plist em{font-style:normal;font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ok)}
+li[data-ok="2"] .dot{background:var(--warn)}
+li[data-ok="0"] .dot{background:var(--err)}
+details{margin-top:12px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--text);font-size:13px;padding:4px 0}
+details p{margin:8px 0;line-height:1.7}
+.foot{text-align:center;color:var(--muted);font-size:12px;line-height:1.9;padding:6px 10px 0}
+.foot .install{margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+      </svg>
+    </div>
+    <div class="titles">
+      <h1>نغمة</h1>
+      <p>الصق لينك الفيديو من سفاري، وحوّل صوته لنغمة ايفون.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <label class="lbl" for="url">لينك الفيديو</label>
+    <div class="field">
+      <input id="url" type="url" inputmode="url" dir="ltr" autocomplete="off" spellcheck="false"
+             placeholder="https://…" aria-describedby="hint">
+      <button id="pasteBtn" class="ghost" type="button" aria-label="الصق من الحافظة">الصق</button>
+    </div>
+    <button id="goBtn" class="primary" type="button">هات النغمة</button>
+    <p id="hint" class="hint" role="status" aria-live="polite">بيشتغل مع تيك توك وإكس وإنستجرام. النتيجة ملف M4R جاهز.</p>
+  </section>
+
+  <section id="result" class="card result hidden" aria-live="polite"></section>
+
+  <section class="card platforms">
+    <h2>إزاي بيشتغل؟</h2>
+    <ul class="plist">
+      <li data-ok="1"><span class="dot"></span><b>الصق اللينك ودوس «هات النغمة»</b><em>هتظهر ٤ اختيارات للمقطع</em></li>
+      <li data-ok="1"><span class="dot"></span><b>اختار المقطع ودوس «جهّز»</b><em>بيتعمل ملف M4R</em></li>
+      <li data-ok="1"><span class="dot"></span><b>لو سفاري سألك، أكّد «تنزيل»</b><em>خطوة أمان عادية في سفاري</em></li>
+      <li data-ok="1"><span class="dot"></span><b>هتلاقي النغمة في الملفات</b><em>في التنزيلات</em></li>
+    </ul>
+    <details>
+      <summary>بيشتغل مع أنهي مواقع؟</summary>
+      <p>تيك توك وإكس وإنستجرام بيشتغلوا. مواقع تانية ممكن تشتغل بالتجربة. يوتيوب مش شغال: بقى يطلب تسجيل دخول لأي طلب جاي من سيرفر.</p>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <p>للاستخدام الشخصي. اعمل نغمات بس من فيديوهات من حقك تستخدمها.</p>
+    <p class="install">تثبيت على الشاشة الرئيسية: زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية».</p>
+  </footer>
+</div>
+
+<script src="mp4muxer.js"></script>
+<script>
+'use strict';
+
+/* ============ الإعدادات ============ */
+const COBALT = [
+  'https://co.otomir23.me',
+  'https://cobaltapi.cjs.nz'
+];
+const FXTWITTER = 'https://api.fxtwitter.com';
+const TIKWM = 'https://www.tikwm.com/api/';
+const JINA = 'https://r.jina.ai/';
+const QUALITIES = ['max', '1080', '720', '480', '360'];
+const QLABEL = { max: 'أقصى جودة', '1080': '1080', '720': '720', '480': '480', '360': '360' };
+
+const $ = (s) => document.querySelector(s);
+const input = $('#url');
+const hint = $('#hint');
+const goBtn = $('#goBtn');
+const pasteBtn = $('#pasteBtn');
+const result = $('#result');
+
+/* ============ أدوات ============ */
+function setHint(text, kind) {
+  hint.textContent = text || '';
+  hint.className = 'hint' + (kind ? ' ' + kind : '');
+}
+function fmtSize(bytes) {
+  if (!bytes || bytes < 0) return '';
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1) return mb.toFixed(1).replace(/\.0$/, '') + ' ميجا';
+  return Math.max(1, Math.round(bytes / 1024)) + ' كيلو';
+}
+function fmtDur(sec) {
+  if (!sec) return '';
+  sec = Math.round(sec);
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return (m ? m + ':' + String(s).padStart(2, '0') : s + ' ثانية');
+}
+function safeName(name, fallback) {
+  const n = (name || fallback || 'video.mp4').replace(/[\\/:*?"<>|]+/g, '_').trim();
+  return n.length > 120 ? n.slice(0, 116) + '.mp4' : n;
+}
+async function withTimeout(promise, ms, msg) {
+  let t;
+  const timeout = new Promise((_, rej) => { t = setTimeout(() => rej(new Error(msg)), ms); });
+  try { return await Promise.race([promise, timeout]); } finally { clearTimeout(t); }
+}
+
+/* ============ التعرف على المنصة ============ */
+function detect(raw) {
+  let u;
+  try { u = new URL(raw.trim()); } catch (e) { return { kind: 'invalid' }; }
+  if (!/^https?:$/.test(u.protocol)) return { kind: 'invalid' };
+  const h = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, '');
+  if (h === 'youtu.be' || h === 'youtube.com' || h === 'music.youtube.com') return { kind: 'youtube', url: u };
+  if (h === 'tiktok.com' || h.endsWith('.tiktok.com') || h === 'vm.tiktok.com' || h === 'vt.tiktok.com') return { kind: 'tiktok', url: u };
+  if (h === 'x.com' || h === 'twitter.com') return { kind: 'x', url: u };
+  if (h === 'instagram.com') return { kind: 'instagram', url: u };
+  if (/\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|ogg|wav)$/i.test(u.pathname)) return { kind: 'direct', url: u };
+  return { kind: 'other', url: u };
+}
+
+/* ============ إكس / تويتر ============ */
+async function resolveX(u) {
+  const m = u.pathname.match(/^\/([^/]+)\/status(?:es)?\/(\d+)/);
+  if (!m) throw new Error('اللينك ده مش بوست إكس صحيح.');
+  const r = await withTimeout(fetch(`${FXTWITTER}/${m[1]}/status/${m[2]}`), 20000,
+    'إكس مش بيرد. جرّب تاني.');
+  if (!r.ok) throw new Error('إكس مش بيرد على البوست ده.');
+  const d = await r.json();
+  if (d.code !== 200 || !d.tweet) throw new Error('البوست ده مش موجود أو الحساب مقفول.');
+  const media = d.tweet.media || {};
+  const vids = (media.videos || []).filter(v => v && v.url);
+  const pics = (media.photos || []).filter(p => p && p.url);
+  if (!vids.length && !pics.length) throw new Error('البوست ده مفيهوش فيديو ولا صور.');
+  const items = vids.map((v, i) => ({
+    url: v.url,
+    filename: safeName(`x_${m[2]}${vids.length > 1 ? '_' + (i + 1) : ''}.mp4`),
+    label: vids.length > 1 ? `فيديو ${i + 1}` : 'الفيديو',
+    note: [fmtDur(v.duration), v.width && v.height ? `${v.width}×${v.height}` : ''].filter(Boolean).join(' · ')
+  }));
+  pics.forEach((p, i) => items.push({
+    url: p.url,
+    filename: safeName(`x_${m[2]}_photo${pics.length > 1 ? '_' + (i + 1) : ''}.jpg`),
+    label: `صورة ${i + 1}`,
+    note: p.width && p.height ? `${p.width}×${p.height}` : ''
+  }));
+  return { title: (d.tweet.text || '').slice(0, 140), author: '@' + (d.tweet.author?.screen_name || ''), items };
+}
+
+/* ============ تيك توك ============ */
+const MICROLINK = 'https://api.microlink.io/';
+function isTikTokShort(u) {
+  const h = u.hostname.toLowerCase().replace(/^(www|m|mobile)\./, '');
+  return h === 'vm.tiktok.com' || h === 'vt.tiktok.com' || /^\/t\//i.test(u.pathname);
+}
+
+/* اللينكات المختصرة (t/ و vm و vt) بنحوّلها الأول للينك الأصلي */
+async function resolveTikTokShort(u) {
+  const api = `${MICROLINK}?url=${encodeURIComponent(u.toString())}`;
+  const r = await withTimeout(fetch(api), 15000, 'اللينك المختصر مش بيرد.');
+  if (!r.ok) return null;
+  const d = await r.json().catch(() => null);
+  const finalUrl = d && d.status === 'success' && d.data && d.data.url;
+  if (!finalUrl) return null;
+  try {
+    const fu = new URL(finalUrl);
+    const h = fu.hostname.toLowerCase().replace(/^(www|m|mobile)\./, '');
+    if (h !== 'tiktok.com' && !h.endsWith('.tiktok.com')) return null;
+    if (!/\/(video|photo)\/\d+/.test(fu.pathname)) return null;
+    fu.search = '';
+    fu.hash = '';
+    return fu;
+  } catch (e) { return null; }
+}
+
+async function resolveTikTok(u) {
+  const short = isTikTokShort(u);
+  let target = u;
+  if (short) {
+    try {
+      const resolved = await resolveTikTokShort(u);
+      if (resolved) target = resolved;
+    } catch (e) { /* نكمّل باللينك الأصلي */ }
+  }
+  try {
+    return await tikwmLookup(target);
+  } catch (e) {
+    /* احتياطي لأي لينك تيك توك: كوبالت بيحل حتى اللينكات المختصرة بنفسه */
+    try {
+      return await resolveCobalt(target, {});
+    } catch (e2) {
+      throw e;
+    }
+  }
+}
+
+async function tikwmLookup(u) {
+  const api = `${TIKWM}?url=${encodeURIComponent(u.toString())}&hd=1`;
+  /* tikwm بيقع ساعات، فبنحاول تلات مرات قبل ما نستسلم */
+  let r = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      r = await withTimeout(fetch(api), 25000, 'تيك توك مش بيرد. جرّب تاني.');
+      if (r.ok) break;
+    } catch (e) {
+      if (attempt === 2) throw e;
+    }
+    if (attempt < 2) await new Promise(res => setTimeout(res, 1200));
+  }
+  if (!r || !r.ok) throw new Error('تيك توك مش بيرد على اللينك ده.');
+  const d = await r.json();
+  if (d.code !== 0 || !d.data) {
+    throw new Error('تيك توك مش راضي يدّي الفيديو ده (يمكن مقفول أو محتاج تسجيل دخول).');
+  }
+  const x = d.data;
+  const abs = (p) => (!p ? '' : p.startsWith('http') ? p : 'https://www.tikwm.com' + p);
+  const items = [];
+  const hd = abs(x.hdplay), sd = abs(x.play);
+  if (hd) {
+    items.push({
+      url: hd,
+      filename: safeName(`tiktok_${x.id || Date.now()}.mp4`),
+      label: 'الفيديو (أعلى جودة)',
+      note: [fmtDur(x.duration), fmtSize(x.hd_size || x.size)].filter(Boolean).join(' · ')
+    });
+  }
+  if (sd && sd !== hd) {
+    items.push({
+      url: sd,
+      filename: safeName(`tiktok_${x.id || Date.now()}_sd.mp4`),
+      label: hd ? 'الفيديو (جودة أقل)' : 'الفيديو',
+      note: fmtSize(x.size)
+    });
+  }
+  const audio = abs(x.music);
+  if (audio) {
+    items.push({
+      url: audio,
+      filename: safeName(`tiktok_${x.id || Date.now()}.mp3`),
+      label: 'الصوت بس (MP3)',
+      note: 'من غير فيديو'
+    });
+    const audioDur = (x.music_info && x.music_info.duration) || x.duration || 0;
+    const vidUrl = sd || hd;
+    [['first', 'أول 30 ثانية'], ['second', 'تاني 30 ثانية'], ['last', 'آخر 30 ثانية']].forEach(([seg, segLabel]) => {
+      items.push({
+        ringtone: { audioUrl: audio, altAudioUrl: vidUrl, cobaltSrc: u.toString(), segment: seg, duration: audioDur, videoDuration: x.duration || 0 },
+        filename: safeName(`tiktok_${x.id || Date.now()}_ringtone.m4r`),
+        label: `نغمة ايفون (${segLabel})`,
+        note: 'M4R جاهزة للنغمات'
+      });
+    });
+    items.push({
+      ringtone: { audioUrl: audio, altAudioUrl: vidUrl, cobaltSrc: u.toString(), segment: 'custom', duration: audioDur, videoDuration: x.duration || 0 },
+      filename: safeName(`tiktok_${x.id || Date.now()}_ringtone.m4r`),
+      label: 'نغمة ايفون (من اختيارك)',
+      note: 'حدد البداية والنهاية بالثواني'
+    });
+  }
+  (x.images || []).forEach((img, i) => {
+    items.push({
+      url: abs(img),
+      filename: safeName(`tiktok_${x.id || Date.now()}_${i + 1}.jpg`),
+      label: `صورة ${i + 1}`,
+      note: 'صورة من البوست'
+    });
+  });
+  if (!items.length) throw new Error('مفيش ملف في البوست ده.');
+  return { title: (x.title || '').slice(0, 140), author: x.author?.unique_id ? '@' + x.author.unique_id : '', items };
+}
+
+/* ============ إنستجرام (قراءة الصفحة) ============ */
+async function fetchPage(target) {
+  let r;
+  try {
+    r = await withTimeout(fetch(JINA + target, { headers: { 'X-Respond-With': 'html' } }), 45000,
+      'الموقع بطّأ الرد. جرّب تاني.');
+  } catch (e) {
+    throw new Error('مش قادر أفتح الصفحة دلوقتي. جرّب تاني بعد شوية.');
+  }
+  if (r.status === 429) throw new Error('الطلبات كتير دلوقتي. استنى دقيقة وجرّب تاني.');
+  if (!r.ok) throw new Error('الصفحة مش بترضى تتفتح (' + r.status + ').');
+  return r.text();
+}
+
+function igDecode(s) {
+  return s.replace(/\\\//g, '/').replace(/\\u0026/g, '&').replace(/\\u003D/g, '=').replace(/\\u00253D/g, '%3D');
+}
+
+function igVideoVersions(html) {
+  const i = html.indexOf('"video_versions":');
+  if (i === -1) return [];
+  const seg = html.slice(i, i + 20000);
+  const out = [];
+  const re = /"width":(\d+),"height":(\d+),"url":"(https:[^"]+?)"/g;
+  let m;
+  while ((m = re.exec(seg)) && out.length < 4) {
+    out.push({ w: +m[1], h: +m[2], url: igDecode(m[3]) });
+  }
+  if (!out.length) {
+    const m2 = seg.match(/"url":"(https:[^"]+?)"/);
+    if (m2) out.push({ w: 0, h: 0, url: igDecode(m2[1]) });
+  }
+  return out;
+}
+
+function igCarouselVideoCodes(html) {
+  const out = [];
+  const re = /"__typename":"XIGPolarisVideoMedia"[\s\S]{0,2500}?"code":"([A-Za-z0-9_-]+)"/g;
+  let m;
+  while ((m = re.exec(html)) && out.length < 6) {
+    if (out.indexOf(m[1]) === -1) out.push(m[1]);
+  }
+  return out;
+}
+
+function igReadError(html) {
+  if (/isn't available|Sorry, this page|page not found/i.test(html)) {
+    return 'البوست ده مش موجود أو اتشال من إنستجرام.';
+  }
+  if (!/<meta property="og:title"/.test(html)) {
+    return 'إنستجرام رفض يفتح البوست ده (يمكن يكون خاص أو محتاج تسجيل دخول).';
+  }
+  return 'البوست ده مفيهوش فيديو.';
+}
+
+async function resolveInstagram(u) {
+  const target = u.toString().split('?')[0];
+  let html;
+  try { html = await fetchPage(target); }
+  catch (e) { throw new Error('إنستجرام مش بيرد دلوقتي. جرّب تاني بعد شوية.'); }
+  const items = [];
+  const code = (target.match(/\/(?:reel|p|tv|reels)\/([A-Za-z0-9_-]+)/) || [])[1] || Date.now();
+  let versions = igVideoVersions(html);
+  if (versions.length) {
+    versions.sort((a, b) => (b.h || 0) - (a.h || 0));
+    versions.forEach((ver, i) => {
+      const q = i === 0 ? 'أعلى جودة' : (ver.h ? ver.h + 'p' : `جودة ${i + 1}`);
+      items.push({
+        url: ver.url,
+        filename: safeName(`instagram_${code}${i ? '_' + (ver.h || 'q' + i) + 'p' : ''}.mp4`),
+        label: versions.length > 1 ? `الفيديو (${q})` : 'الفيديو',
+        note: ver.w && ver.h ? `${ver.w}×${ver.h}` : ''
+      });
+    });
+  } else {
+    const codes = igCarouselVideoCodes(html);
+    for (let i = 0; i < codes.length; i++) {
+      let childHtml;
+      try {
+        childHtml = await fetchPage('https://www.instagram.com/reel/' + codes[i] + '/');
+      } catch (e) { continue; }
+      const cv = igVideoVersions(childHtml);
+      if (cv.length) items.push({
+        url: cv[0].url,
+        filename: safeName('instagram_' + codes[i] + '.mp4'),
+        label: 'فيديو ' + (items.length + 1),
+        note: ''
+      });
+    }
+  }
+  if (!items.length) throw new Error(igReadError(html));
+  const t = html.match(/<meta property="og:title" content="([^"]*)"/);
+  const title = t ? t[1].replace(/&amp;/g, '&').replace(/&#039;/g, "'").replace(/&quot;/g, '"') : '';
+  return { title: title.slice(0, 140), author: 'إنستجرام', items };
+}
+
+/* ============ كوبالت (مئات المواقع) ============ */
+function cobaltErrorMessage(code) {
+  const c = String(code || '');
+  if (c.includes('youtube.login')) return 'يوتيوب محتاج تسجيل دخول، فمش شغال من هنا.';
+  if (c.includes('auth')) return 'السيرفر رافض الطلب دلوقتي. جرّب تاني بعد شوية.';
+  if (c.includes('rate')) return 'الطلبات كتير على السيرفر. استنى دقيقة وجرّب تاني.';
+  if (c.includes('unsupported')) return 'unsupported';
+  if (c.includes('unavailable') || c.includes('not.found')) return 'الفيديو مش متاح (يمكن مقفول أو محتاج تسجيل دخول).';
+  if (c.includes('private')) return 'الفيديو خاص، مش متاح للتحميل.';
+  if (c.includes('too.large') || c.includes('content.too')) return 'الفيديو كبير أوي على السيرفر.';
+  if (c.includes('age')) return 'الفيديو معمّر، محتاج تسجيل دخول.';
+  if (c.includes('link')) return 'اللينك ده مش مفهوم كفيديو.';
+  return 'السيرفر مردّش. جرّب تاني.';
+}
+
+async function resolveCobalt(u, opts) {
+  opts = opts || {};
+  const quality = opts.quality || '1080';
+  const audioOnly = !!opts.audio;
+  let lastErr;
+  for (const base of COBALT) {
+    try {
+      const body = {
+        url: u.toString(),
+        videoQuality: quality === 'max' ? 'max' : quality,
+        filenameStyle: 'basic',
+        alwaysProxy: true
+      };
+      if (audioOnly) { body.downloadMode = 'audio'; body.audioFormat = 'mp3'; }
+      const r = await withTimeout(fetch(base + '/', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }), 30000, 'السيرفر مش بيرد. جرّب تاني.');
+      if (!r.ok && r.status !== 400) { lastErr = new Error('السيرفر مش بيرد (' + r.status + ').'); continue; }
+      const d = await r.json();
+      if (d.status === 'error') { lastErr = new Error(cobaltErrorMessage(d.error?.code)); continue; }
+      const items = [];
+      if ((d.status === 'tunnel' || d.status === 'redirect') && d.url) {
+        items.push({
+          url: d.url,
+          filename: safeName(d.filename, audioOnly ? 'audio.mp3' : 'video.mp4'),
+          label: audioOnly ? 'الصوت بس (MP3)' : 'الفيديو (' + (QLABEL[quality] || quality) + ')',
+          note: d.status === 'tunnel' ? 'بيمر من السيرفر' : 'لينك مباشر'
+        });
+      } else if (d.status === 'picker' && Array.isArray(d.picker)) {
+        d.picker.forEach((p, i) => items.push({
+          url: p.url,
+          filename: safeName(`media_${i + 1}.` + (p.type === 'photo' ? 'jpg' : 'mp4')),
+          label: p.type === 'photo' ? `صورة ${i + 1}` : `فيديو ${i + 1}`,
+          note: ''
+        }));
+        if (d.audio) items.push({ url: d.audio, filename: safeName(d.audioFilename, 'audio.mp3'), label: 'الصوت بس (MP3)', note: 'من غير فيديو' });
+      } else if (d.status === 'local-processing' && Array.isArray(d.tunnel)) {
+        items.push({ url: d.tunnel[0], filename: safeName(d.output?.filename, 'video.mp4'), label: 'الفيديو', note: 'بيمر من السيرفر' });
+      }
+      if (!items.length) { lastErr = new Error('مفيش ملف في اللينك ده.'); continue; }
+      if (!audioOnly) {
+        [['first', 'أول 30 ثانية'], ['second', 'تاني 30 ثانية'], ['last', 'آخر 30 ثانية']].forEach(([seg, segLabel]) => {
+          items.push({
+            ringtone: { cobaltSrc: u.toString(), segment: seg },
+            filename: 'ringtone.m4r',
+            label: `نغمة ايفون (${segLabel})`,
+            note: 'M4R جاهزة للنغمات'
+          });
+        });
+        items.push({
+          ringtone: { cobaltSrc: u.toString(), segment: 'custom' },
+          filename: 'ringtone.m4r',
+          label: 'نغمة ايفون (من اختيارك)',
+          note: 'حدد البداية والنهاية بالثواني'
+        });
+      }
+      return { title: '', author: '', items, source: 'cobalt', src: u.toString(), quality, audio: audioOnly };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('مش قادر أوصل للسيرفر.');
+}
+
+/* ============ لينك مباشر ============ */
+function resolveDirect(u) {
+  return {
+    title: decodeURIComponent(u.pathname.split('/').pop() || 'ملف'),
+    author: u.hostname,
+    items: [{
+      url: u.toString(),
+      filename: safeName(decodeURIComponent(u.pathname.split('/').pop() || 'file.mp4')),
+      label: 'الملف',
+      note: u.hostname
+    }]
+  };
+}
+
+/* ============ أي صفحة فيها فيديو ============ */
+function absUrl(base, src) {
+  try { return new URL(src, base).toString(); } catch (e) { return null; }
+}
+function resolvePage(u, html) {
+  const base = u.toString();
+  const found = new Map();
+  const add = (src, kind) => {
+    if (!src) return;
+    src = src.replace(/&amp;/g, '&').trim();
+    const a = absUrl(base, src);
+    if (a && /^https:/.test(a) && !found.has(a)) found.set(a, kind);
+  };
+  const metas = html.match(/<meta[^>]+>/gi) || [];
+  metas.forEach(tag => {
+    const p = tag.match(/(?:property|name)=["']([^"']+)["']/i);
+    if (p && /^(og:video|og:video:url|og:video:secure_url|twitter:player:stream)$/i.test(p[1].trim())) {
+      const c = tag.match(/content=["']([^"']+)["']/i);
+      if (c) add(c[1], 'video');
+    }
+  });
+  const tags = html.match(/<(?:video|source)[^>]+src=["'][^"']+["'][^>]*>/gi) || [];
+  tags.forEach(tag => {
+    const c = tag.match(/src=["']([^"']+)["']/i);
+    if (c) add(c[1], /\.m3u8(\?|$)/i.test(c[1]) ? 'hls' : 'video');
+  });
+  const bare = html.match(/https?:\/\/[^\s"'<>\\]+?\.(?:mp4|m4v|webm|mov)(?:\?[^\s"'<>\\]*)?/gi) || [];
+  bare.forEach(x => add(x, 'video'));
+  const hls = html.match(/https?:\/\/[^\s"'<>\\]+?\.m3u8(?:\?[^\s"'<>\\]*)?/gi) || [];
+  hls.forEach(x => add(x, 'hls'));
+
+  const items = [];
+  let v = 0, hh = 0;
+  for (const [url, kind] of found) {
+    if (items.length >= 6) break;
+    if (kind === 'hls') {
+      hh++;
+      items.push({
+        url, hls: true,
+        filename: 'stream.m3u8',
+        label: hh > 1 ? `بث متقطع ${hh}` : 'بث متقطع (HLS)',
+        note: 'بيفتح في سفاري، التحميل المباشر مش مضمون'
+      });
+    } else {
+      v++;
+      const name = decodeURIComponent((url.split('?')[0].split('/').pop() || '').slice(0, 60));
+      items.push({
+        url,
+        filename: safeName(name || `page_video_${v}.mp4`),
+        label: v > 1 ? `فيديو ${v}` : 'الفيديو',
+        note: u.hostname
+      });
+    }
+  }
+  if (!items.length) throw new Error('ملقتش فيديو في الصفحة دي.');
+  const t = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+  return { title: (t ? t[1].trim() : '').slice(0, 140), author: u.hostname, items };
+}
+
+/* ============ التوزيع ============ */
+async function resolve(raw) {
+  const det = detect(raw);
+  switch (det.kind) {
+    case 'invalid': throw new Error('اللينك مش صحيح. لازم يبدأ بـ https://');
+    case 'youtube': throw new Error('يوتيوب مش مدعوم حاليًا (بيطلب تسجيل دخول لأي تحميل). لو الفيديو بتاعك، نزّله من YouTube Studio.');
+    case 'x': return resolveX(det.url);
+    case 'tiktok': return resolveTikTok(det.url);
+    case 'instagram': return resolveInstagram(det.url);
+    case 'direct': return resolveDirect(det.url);
+    default: {
+      try {
+        return await resolveCobalt(det.url, {});
+      } catch (e) {
+        const cobaltMsg = e && e.message ? e.message : '';
+        try {
+          const html = await fetchPage(det.url.toString());
+          return resolvePage(det.url, html);
+        } catch (e2) {
+          if (e2 && /ملقتش/.test(e2.message) && cobaltMsg && cobaltMsg !== 'unsupported') {
+            throw new Error(cobaltMsg);
+          }
+          throw e2;
+        }
+      }
+    }
+  }
+}
+
+/* ============ العرض ============ */
+function clearResult() { result.innerHTML = ''; result.classList.add('hidden'); }
+
+function render(data, rawUrl) {
+  clearResult();
+  data.items = (data.items || []).filter((i) => i.ringtone);
+  if (!data.items.length) { setHint('مفيش صوت نقدر نطلّعه نغمة من اللينك ده.', 'err'); return; }
+  const head = document.createElement('div');
+  head.className = 'meta';
+  const t = document.createElement('b');
+  t.textContent = data.title || 'جاهز للتحميل';
+  head.appendChild(t);
+  const sub = document.createElement('span');
+  sub.textContent = data.author ? data.author : detect(rawUrl).kind.toUpperCase();
+  head.appendChild(sub);
+  result.appendChild(head);
+
+  const opts = document.createElement('div');
+  const isVideoItem = (i) => i.url && !i.hls && !i.ringtone && /\.(mp4|m4v|mov|webm|mkv)$/i.test(i.filename || '');
+  const withMuted = [];
+  data.items.forEach((i) => {
+    withMuted.push(i);
+    if (isVideoItem(i)) {
+      const q = ((i.label || '').match(/\(([^)]+)\)/) || [])[1];
+      const base = (i.filename || 'video.mp4').replace(/\.[a-z0-9]+$/i, '');
+      withMuted.push({
+        mutedOf: i.url,
+        filename: safeName(base + '_muted.mp4'),
+        label: q ? `من غير صوت (${q})` : 'الفيديو من غير صوت',
+        note: 'هياخد وقت قد مدة الفيديو',
+        demo: i.demo
+      });
+    }
+  });
+  data.items = withMuted;
+  let restWrap = null;
+  data.items.forEach((item, idx) => {
+    if (idx === 1) {
+      restWrap = document.createElement('div');
+      restWrap.className = 'rest';
+    }
+    const row = document.createElement('div');
+    row.className = 'opt';
+    const left = document.createElement('div');
+    left.className = 'r';
+    const b = document.createElement('b');
+    b.textContent = item.label || 'تحميل';
+    left.appendChild(b);
+    if (item.note) {
+      const small = document.createElement('small');
+      small.textContent = item.note;
+      left.appendChild(small);
+    }
+    const btn = document.createElement('button');
+    btn.className = 'dl';
+    btn.type = 'button';
+    btn.textContent = item.hls ? 'افتح' : (item.ringtone ? 'جهّز' : 'حمّل');
+    if (item.ringtone && item.ringtone.segment === 'custom') {
+      const wrap = document.createElement('div');
+      wrap.className = 'rinputs';
+      const from = document.createElement('input');
+      from.type = 'number'; from.min = '0'; from.placeholder = 'من'; from.setAttribute('aria-label', 'من ثانية');
+      const sep = document.createElement('span');
+      sep.textContent = 'لـ';
+      const to = document.createElement('input');
+      to.type = 'number'; to.min = '1'; to.placeholder = 'لـ'; to.setAttribute('aria-label', 'لثانية');
+      wrap.appendChild(from); wrap.appendChild(sep); wrap.appendChild(to);
+      left.appendChild(wrap);
+      btn.addEventListener('click', () => {
+        const s = parseInt(from.value, 10), e = parseInt(to.value, 10);
+        if (isNaN(s) || isNaN(e) || s < 0) { setHint('اكتب البداية والنهاية بالثواني.', 'err'); return; }
+        if (e <= s) { setHint('النهاية لازم تكون بعد البداية.', 'err'); return; }
+        if (e - s > RING_SECONDS) { setHint('أقصى طول للنغمة 30 ثانية.', 'err'); return; }
+        item.ringtone.customStart = s;
+        item.ringtone.customEnd = e;
+        save(item, btn, row);
+      });
+    } else {
+      btn.addEventListener('click', () => save(item, btn, row));
+    }
+    row.appendChild(left);
+    row.appendChild(btn);
+    if (idx === 0) opts.appendChild(row);
+    else restWrap.appendChild(row);
+  });
+  if (restWrap) {
+    const det = document.createElement('details');
+    det.className = 'more';
+    const sum = document.createElement('summary');
+    const st = document.createElement('span');
+    st.textContent = 'كل الخيارات';
+    const chev = document.createElement('span');
+    chev.className = 'chev';
+    chev.textContent = '▾';
+    sum.appendChild(st);
+    sum.appendChild(chev);
+    det.appendChild(sum);
+    det.appendChild(restWrap);
+    opts.appendChild(det);
+  }
+  result.appendChild(opts);
+
+  result.classList.remove('hidden');
+  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function switchQuality(data, quality, audio, qbar) {
+  if (!data.audio && data.quality === quality && !audio) return;
+  if (data.audio && audio) return;
+  qbar.querySelectorAll('.chip').forEach(c => { c.disabled = true; });
+  setHint('بنجهّز النسخة المطلوبة…', '');
+  try {
+    const d2 = await resolveCobalt(new URL(data.src), { quality, audio });
+    render(d2, data.src);
+    setHint('لقيته. دوس «جهّز».', 'ok');
+  } catch (e) {
+    setHint(e && e.message ? e.message : 'حصلت مشكلة. جرّب تاني.', 'err');
+    qbar.querySelectorAll('.chip').forEach(c => { c.disabled = false; });
+  }
+}
+
+function showProgress(row, pct) {
+  let bar = row._bar;
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.innerHTML = '<i></i>';
+    row.after(bar);
+    row._bar = bar;
+  }
+  bar.classList.remove('hidden');
+  bar.firstElementChild.style.width = Math.max(2, Math.min(100, pct)) + '%';
+}
+
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+
+
+/* ============ نغمة الايفون (M4R) ============ */
+const RING_SECONDS = 30;
+
+async function fetchArrayBufferWithProgress(url, onPct) {
+  const resp = await fetch(url, { mode: 'cors' });
+  if (!resp.ok) throw new Error('http ' + resp.status);
+  const total = Number(resp.headers.get('content-length') || 0);
+  if (resp.body && resp.body.getReader) {
+    const reader = resp.body.getReader();
+    const chunks = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got += value.length;
+      if (onPct) onPct(total ? (got / total) * 100 : Math.min(95, got / 200000));
+    }
+    const all = new Uint8Array(got);
+    let off = 0;
+    chunks.forEach(c => { all.set(c, off); off += c.length; });
+    return all.buffer;
+  }
+  return resp.arrayBuffer();
+}
+
+function computeSegment(dur, seconds, ring) {
+  const segment = ring && ring.segment;
+  let startSec = 0, takeSec = seconds;
+  if (segment === 'second') startSec = dur > seconds + 5 ? seconds : 0;
+  if (segment === 'last') startSec = Math.max(0, dur - seconds);
+  if (segment === 'custom') {
+    startSec = Math.min(ring.customStart || 0, Math.max(0, dur - 1));
+    takeSec = ring.customEnd ? ring.customEnd - startSec : seconds;
+  }
+  startSec = Math.min(Math.max(0, startSec), Math.max(0, dur - 1));
+  takeSec = Math.max(1, Math.min(takeSec, dur - startSec, seconds));
+  return { startSec, takeSec };
+}
+
+function trimBuffer(ctx, buf, seconds, ring, baseSec) {
+  const ch = Math.min(2, buf.numberOfChannels);
+  const seg = computeSegment((baseSec || 0) + buf.duration, seconds, ring);
+  let startSec = seg.startSec - (baseSec || 0);
+  let takeSec = seg.takeSec;
+  startSec = Math.min(Math.max(0, startSec), Math.max(0, buf.duration - 0.05));
+  takeSec = Math.max(0.05, Math.min(takeSec, buf.duration - startSec));
+  const start = Math.floor(startSec * buf.sampleRate);
+  const len = Math.max(1, Math.min(buf.length - start, Math.floor(takeSec * buf.sampleRate)));
+  const out = ctx.createBuffer(ch, len, buf.sampleRate);
+  for (let c = 0; c < ch; c++) out.getChannelData(c).set(buf.getChannelData(c).subarray(start, start + len));
+  return out;
+}
+
+function probeAudioDuration(arrayBuffer) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const url = URL.createObjectURL(new Blob([arrayBuffer]));
+    const finish = (v) => {
+      if (settled) return;
+      settled = true;
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      resolve(v);
+    };
+    const el = new Audio();
+    el.preload = 'metadata';
+    el.onloadedmetadata = () => {
+      if (isFinite(el.duration) && el.duration > 0) { finish(el.duration); return; }
+      el.ontimeupdate = () => { if (isFinite(el.duration) && el.duration > 0) finish(el.duration); };
+      try { el.currentTime = 1e7; } catch (e) {}
+      setTimeout(() => finish(isFinite(el.duration) && el.duration > 0 ? el.duration : 0), 4000);
+    };
+    el.onerror = () => finish(0);
+    setTimeout(() => finish(0), 10000);
+    el.src = url;
+  });
+}
+
+// تسجيل المقطع المطلوب مباشرة من مشغّل الصوت — من غير فك تشفير الملف كله في الذاكرة
+// urls: جرّبهم بالترتيب (لينك الصوت، وبعده لينك الفيديو لو الصوت ماقراش — عنصر الصوت بيشغّل صوت ملف الفيديو عادي)
+// بيرجع { blob } عند النجاح أو { blob: null, reason } عند الفشل عشان الرسالة توضح المرحلة اللي وقفت
+async function recordSegmentFromElement(urls, ring, onTick, sharedCtx) {
+  if (!Array.isArray(urls)) urls = [urls];
+  if (typeof MediaRecorder === 'undefined') return { blob: null, reason: 'unsupported' };
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return { blob: null, reason: 'unsupported' };
+  let mime = '';
+  ['audio/mp4', 'audio/aac'].forEach(m => { if (!mime && MediaRecorder.isTypeSupported(m)) mime = m; });
+  if (!mime) return { blob: null, reason: 'unsupported' };
+  // بنعيد استخدام نفس الـ AudioContext الشغّال بدل ما نفتح واحد تاني بعد ما ضغطة الضغط تخلص — سفاري الايفون ممكن يرفض يشغّل كونتكست جديد من غير ضغطة، وساعتها التسجيل يطلع فاضي
+  let ctx = sharedCtx;
+  let ownCtx = false;
+  if (!ctx || ctx.state === 'closed') { ctx = new AC(); ownCtx = true; }
+  try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
+  let reason = 'load';
+  try {
+    for (let ui = 0; ui < urls.length; ui++) {
+      const el = new Audio();
+      el.crossOrigin = 'anonymous';
+      el.preload = 'auto';
+      el.muted = true; // التشغيل الصامت مسموح من غير ضغطة، ومفيش صوت هيخرج أصلاً لأن الصوت رايح للمسجّل
+      el.src = urls[ui];
+      const loaded = await new Promise((res) => {
+        el.onloadedmetadata = () => res(true);
+        el.onerror = () => res(false);
+        setTimeout(() => res(false), 20000);
+      });
+      if (!loaded) continue;
+      if (!isFinite(el.duration) || !el.duration) {
+        const got = await new Promise((res) => {
+          el.ontimeupdate = () => { if (isFinite(el.duration) && el.duration > 0) res(true); };
+          try { el.currentTime = 1e7; } catch (e) {}
+          setTimeout(() => res(isFinite(el.duration) && el.duration > 0), 5000);
+        });
+        if (!got) continue;
+      }
+      const seg = computeSegment(el.duration, RING_SECONDS, ring);
+      const dest = ctx.createMediaStreamDestination();
+      const srcNode = ctx.createMediaElementSource(el);
+      srcNode.connect(dest);
+      // لو البداية صفر مفيش داعي للسييك — كان بيستنى ٦ ثواني على الفاضي
+      if (seg.startSec > 0.01) {
+        el.currentTime = seg.startSec;
+        await new Promise((res) => { el.onseeked = res; setTimeout(res, 6000); });
+      }
+      reason = 'play';
+      try { await el.play(); } catch (e) { try { srcNode.disconnect(); } catch (e2) {} continue; }
+      let rec;
+      try { rec = new MediaRecorder(dest.stream, { mimeType: mime }); }
+      catch (e) { try { el.pause(); } catch (e2) {} try { srcNode.disconnect(); } catch (e2) {} reason = 'unsupported'; break; }
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise((res) => { rec.onstop = res; });
+      rec.start(500);
+      const ms = seg.takeSec * 1000;
+      const t0 = Date.now();
+      await new Promise((res) => {
+        const iv = setInterval(() => {
+          if (onTick) onTick(Math.min(100, ((Date.now() - t0) / ms) * 100));
+          if (Date.now() - t0 >= ms + 200 || el.ended) { clearInterval(iv); res(); }
+        }, 200);
+      });
+      try { el.pause(); } catch (e) {}
+      try { rec.stop(); } catch (e) {}
+      await Promise.race([stopped, new Promise((res) => setTimeout(res, 3000))]);
+      try { srcNode.disconnect(); } catch (e) {}
+      const blob = new Blob(chunks, { type: mime.split(';')[0] });
+      if (blob.size) return { blob, reason: null };
+      reason = 'empty';
+    }
+    return { blob: null, reason };
+  } finally {
+    if (ownCtx) { try { ctx.close(); } catch (e) {} }
+  }
+}
+
+async function encodeAacWebCodecs(buf) {
+  if (typeof AudioEncoder === 'undefined' || typeof Mp4Muxer === 'undefined') return null;
+  const sampleRate = buf.sampleRate;
+  const numberOfChannels = buf.numberOfChannels;
+  const config = { codec: 'mp4a.40.2', sampleRate, numberOfChannels, bitrate: 128000 };
+  try {
+    const support = await AudioEncoder.isConfigSupported(config);
+    if (!support || !support.supported) return null;
+  } catch (e) { return null; }
+  const muxer = new Mp4Muxer.Muxer({
+    target: new Mp4Muxer.ArrayBufferTarget(),
+    audio: { codec: 'aac', sampleRate, numberOfChannels },
+    fastStart: 'in-memory'
+  });
+  let encErr = null;
+  const encoder = new AudioEncoder({
+    output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+    error: (e) => { encErr = e; }
+  });
+  encoder.configure(config);
+  const FRAME = 2048;
+  try {
+    for (let off = 0; off < buf.length; off += FRAME) {
+      const len = Math.min(FRAME, buf.length - off);
+      const planar = new Float32Array(numberOfChannels * len);
+      for (let c = 0; c < numberOfChannels; c++) {
+        planar.set(buf.getChannelData(c).subarray(off, off + len), c * len);
+      }
+      const frame = new AudioData({
+        format: 'f32-planar',
+        sampleRate,
+        numberOfFrames: len,
+        numberOfChannels,
+        timestamp: Math.round(off * 1e6 / sampleRate),
+        data: planar
+      });
+      encoder.encode(frame);
+      frame.close();
+      if (encErr) throw encErr;
+    }
+    await encoder.flush();
+  } catch (e) { return null; }
+  encoder.close();
+  muxer.finalize();
+  return new Blob([muxer.target.buffer], { type: 'audio/mp4' });
+}
+
+function encodeAacMediaRecorder(ctx, buf, onTick) {
+  return new Promise((resolve, reject) => {
+    if (typeof MediaRecorder === 'undefined') { resolve(null); return; }
+    let mime = '';
+    ['audio/mp4', 'audio/aac'].forEach(m => { if (!mime && MediaRecorder.isTypeSupported(m)) mime = m; });
+    if (!mime) { resolve(null); return; }
+    const dest = ctx.createMediaStreamDestination();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(dest);
+    let rec;
+    try { rec = new MediaRecorder(dest.stream, { mimeType: mime }); }
+    catch (e) { resolve(null); return; }
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onerror = () => reject(new Error('التسجيل فشل.'));
+    rec.onstop = () => {
+      const b = new Blob(chunks, { type: mime });
+      // ملف فاضي (بيحصل أحياناً على الايفون لما الكونتكست مش شغّال) = فشل، ننزل للحل اللي بعده بدل ما نحفظ ملف بايظ
+      resolve(b.size ? b : null);
+    };
+    rec.start();
+    src.start();
+    const ms = buf.duration * 1000;
+    const t0 = Date.now();
+    const tick = setInterval(() => {
+      if (onTick) onTick(Math.min(100, ((Date.now() - t0) / ms) * 100));
+      if (Date.now() - t0 >= ms + 250) {
+        clearInterval(tick);
+        try { rec.stop(); } catch (e) {}
+        try { src.stop(); } catch (e) {}
+      }
+    }, 250);
+  });
+}
+
+async function makeRingtone(item, btn) {
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'بيتجهّز…';
+  let ctx = null;
+  try {
+    setHint('بنجيب الصوت…', '');
+    let audioUrl = item.ringtone.audioUrl;
+    if (!audioUrl && item.ringtone.cobaltSrc) {
+      const d = await resolveCobalt(new URL(item.ringtone.cobaltSrc), { quality: 'max', audio: true });
+      audioUrl = d.items[0].url;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('المتصفح ده مش بيدعم تحويل النغمات.');
+    ctx = new AC();
+    // من غير ضغطة حديثة resume() ممكن يعلّق للأبد — نديله مهلة ونكمّل، والمسجّل هيقف لو الكونتكست فضّل مقفول
+    if (ctx.state === 'suspended') { try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {} }
+
+    // مصادر الصوت بالترتيب: لينك الصوت، وبعده لينك الفيديو نفسه (فك تشفير صوت الفيديو بيمشي عادي — الـ MP4 فيه تراك صوت)
+    // srcVideoLen[i] = المصدر ده طوله طول الفيديو (مش طول الموسيقى)، عشان حساب المقطع يستخدم مدة الفيديو
+    const sources = [audioUrl];
+    const srcVideoLen = [false];
+    if (item.ringtone.altAudioUrl && item.ringtone.altAudioUrl !== audioUrl) { sources.push(item.ringtone.altAudioUrl); srcVideoLen.push(true); }
+
+    // لو شبكة الموبايل حاجبة سيرفرات المحتوى المباشرة: نجيب الصوت من نفس النفق اللي بيحمّل الفيديو (كوبالت بيمرّر الملف من سيرفره)
+    // بنحلّها بشكل كسول بعد ما المصادر المباشرة تفشل، عشان منضيفش طلبين زيادة لما الدنيا شغالة
+    let tunnelAudioUrl = null, tunnelVideoUrl = null, tunnelsResolved = false;
+    const resolveTunnels = async () => {
+      if (tunnelsResolved) return;
+      tunnelsResolved = true;
+      if (!item.ringtone.cobaltSrc) return;
+      try {
+        const d = await resolveCobalt(new URL(item.ringtone.cobaltSrc), { quality: 'max', audio: true });
+        if (d && d.items && d.items[0] && d.items[0].url) tunnelAudioUrl = d.items[0].url;
+      } catch (e) {}
+      try {
+        const d = await resolveCobalt(new URL(item.ringtone.cobaltSrc), { quality: '360' });
+        if (d && d.items && d.items[0] && d.items[0].url) tunnelVideoUrl = d.items[0].url;
+      } catch (e) {}
+    };
+
+    // فك التشفير على الجزء المطلوب بس من الملف: فك ملف صوت طويل كامل (الصوت ده 5+ دقائق ≈ 110 ميجا بعد الفك) بيقع على موبايلات كتير، خصوصاً سفاري على الايفون
+    let decoded = null, baseSec = 0, firstFetchErr = null, fetchedAny = false, tunnelsAdded = false;
+    for (let si = 0; !decoded; si++) {
+      if (si >= sources.length) {
+        // المصادر المباشرة خلصت من غير نتيجة: ضيف مصادر النفق (نفس طريق تحميل الفيديو الشغّال) مرة واحدة وكمّل عليهم
+        if (tunnelsAdded) break;
+        tunnelsAdded = true;
+        await resolveTunnels();
+        if (tunnelAudioUrl && !sources.includes(tunnelAudioUrl)) { sources.push(tunnelAudioUrl); srcVideoLen.push(true); }
+        if (tunnelVideoUrl && !sources.includes(tunnelVideoUrl)) { sources.push(tunnelVideoUrl); srcVideoLen.push(true); }
+        if (si >= sources.length) break;
+        setHint('بنجيب الصوت من السيرفر…', '');
+      } else if (si > 0) setHint('الصوت الأساسي ماقراش، بنجرب مصدر تاني…', '');
+      let arr;
+      try {
+        arr = await fetchArrayBufferWithProgress(sources[si], (p) => setHint('بنحمّل الصوت… ' + Math.round(p) + '٪', ''));
+        fetchedAny = true;
+      } catch (e) {
+        if (!firstFetchErr) firstFetchErr = e;
+        continue;
+      }
+      let durSec = ((srcVideoLen[si] && item.ringtone.videoDuration) ? item.ringtone.videoDuration : item.ringtone.duration) || 0;
+      if (!durSec) durSec = await probeAudioDuration(arr.slice(0));
+      if (durSec && durSec > 40) {
+        const seg = computeSegment(durSec, RING_SECONDS, item.ringtone);
+        const rate = arr.byteLength / durSec;
+        const margin = 8;
+        const from = Math.max(0, Math.floor((seg.startSec - (seg.startSec > 0 ? margin : 0)) * rate));
+        const to = Math.min(arr.byteLength, Math.ceil((seg.startSec + seg.takeSec + margin) * rate));
+        if (to - from < arr.byteLength && to - from > 1000) {
+          try {
+            decoded = await ctx.decodeAudioData(arr.slice(from, to));
+            baseSec = from / rate;
+          } catch (e) { decoded = null; }
+        }
+      }
+      if (!decoded) {
+        try { decoded = await ctx.decodeAudioData(arr.slice(0)); baseSec = 0; }
+        catch (e) { decoded = null; }
+      }
+    }
+    if (!decoded && !fetchedAny && firstFetchErr) throw firstFetchErr;
+
+    let blob = null, stage = 'source';
+    if (decoded) {
+      stage = 'encode';
+      const trimmed = trimBuffer(ctx, decoded, RING_SECONDS, item.ringtone, baseSec);
+      setHint('بنحوّلها لنغمة…', '');
+      blob = await encodeAacWebCodecs(trimmed);
+      if (!blob) {
+        setHint('بنسجّل النغمة (هتاخد ' + Math.round(trimmed.duration) + ' ثانية)…', '');
+        blob = await encodeAacMediaRecorder(ctx, trimmed, (p) => setHint('بنسجّل النغمة… ' + Math.round(p) + '٪', ''));
+      }
+    }
+    if (!blob) {
+      // آخر حل: سجّل المقطع من مشغّل الصوت مباشرة من غير فك تشفير الملف كله
+      const lr = await recordSegmentFromElement(sources, item.ringtone, (p) => setHint('بنسجّل النغمة… ' + Math.round(p) + '٪', ''), ctx);
+      if (lr && lr.blob) blob = lr.blob;
+      else if (stage === 'source' && (!lr || lr.reason !== 'load')) stage = 'record';
+    }
+    if (!blob) {
+      if (stage === 'source') throw new Error('مش قادر أوصل لصوت الفيديو ده من على الموبايل ده. جرّب لينك تاني.');
+      throw new Error('المتصفح ده مش بيقدر يعمل ملف نغمة.');
+    }
+
+    const segSuffix = item.ringtone.segment === 'second' ? '_30-60' : (item.ringtone.segment === 'last' ? '_last30' : (item.ringtone.segment === 'custom' ? '_custom' : '_first30'));
+    const fname = safeName((item.filename || 'ringtone.m4r').replace(/\.[a-z0-9]+$/i, '') + segSuffix + '.m4r', 'ringtone.m4r');
+    const file = new File([blob], fname, { type: 'audio/mp4' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: fname });
+        setHint('النغمة جاهزة.', 'ok');
+      } catch (e) {
+        if (e && e.name === 'AbortError') { setHint('اتلغى.', ''); }
+        else { downloadBlob(blob, fname); setHint('النغمة جاهزة. لو سفاري سألك، دوس «تنزيل» وهتلاقيها في التنزيلات.', 'ok'); }
+      }
+    } else {
+      downloadBlob(blob, fname);
+      setHint('النغمة جاهزة. لو سفاري سألك، دوس «تنزيل» وهتلاقيها في التنزيلات.', 'ok');
+    }
+  } catch (e) {
+    setHint(e && e.message ? e.message : 'النغمة ماتعملتش. جرّب تاني.', 'err');
+  } finally {
+    // نقفل الكونتكست — الايفون بيحط حد للكونتكستات المفتوحة، وتركها مفتوحة يعطّل المحاولات اللي بعدها
+    if (ctx) { try { ctx.close(); } catch (e) {} }
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+
+/* ============ فيديو من غير صوت ============ */
+async function makeMuted(item, btn) {
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'بيتجهّز…';
+  const video = document.createElement('video');
+  try {
+    setHint('بنحمّل الفيديو الأول…', '');
+    const arr = await fetchArrayBufferWithProgress(item.mutedOf, (p) => setHint('بنحمّل الفيديو… ' + Math.round(p) + '٪', ''));
+    const blobUrl = URL.createObjectURL(new Blob([arr], { type: 'video/mp4' }));
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.src = blobUrl;
+    video.style.position = 'fixed';
+    video.style.left = '-9999px';
+    video.style.top = '0';
+    document.body.appendChild(video);
+    await new Promise((res, rej) => {
+      video.onloadedmetadata = res;
+      video.onerror = () => rej(new Error('مش قادر أشغّل الفيديو ده هنا.'));
+    });
+
+    let stream = null;
+    if (video.captureStream) {
+      const s = video.captureStream();
+      const vt = s.getVideoTracks()[0];
+      if (vt) stream = new MediaStream([vt]);
+    }
+    if (!stream) {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 360;
+      const ctx2 = canvas.getContext('2d');
+      const draw = () => { if (!video.ended && !video.paused) { ctx2.drawImage(video, 0, 0); requestAnimationFrame(draw); } };
+      video.addEventListener('play', draw);
+      stream = canvas.captureStream(30);
+    }
+
+    let mime = '';
+    ['video/mp4', 'video/mp4;codecs=avc1.42E01E', 'video/webm'].forEach(m => {
+      if (!mime && window.MediaRecorder && MediaRecorder.isTypeSupported(m)) mime = m;
+    });
+    if (!mime) throw new Error('المتصفح ده مش بيدعم إزالة الصوت. حمّل الفيديو عادي.');
+
+    const chunks = [];
+    const rec = new MediaRecorder(stream, { mimeType: mime });
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise((res) => { rec.onstop = res; });
+    video.addEventListener('timeupdate', () => {
+      if (video.duration) setHint('بنشيل الصوت… ' + Math.round((video.currentTime / video.duration) * 100) + '٪', '');
+    });
+    video.addEventListener('ended', () => { try { rec.stop(); } catch (e) {} });
+    rec.start(500);
+    await video.play();
+    setHint('بنشيل الصوت (هياخد وقت قد مدة الفيديو)…', '');
+    setTimeout(() => { try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} try { video.pause(); } catch (e) {} }, (video.duration + 2) * 1000);
+    await done;
+    URL.revokeObjectURL(blobUrl);
+    video.remove();
+
+    const blob = new Blob(chunks, { type: mime.split(';')[0] });
+    if (!blob.size) throw new Error('التسجيل طلع فاضي. جرّب تاني.');
+    const file = new File([blob], item.filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: item.filename });
+        setHint('اتحفظ. اختار «حفظ الفيديو» من القائمة.', 'ok');
+      } catch (e) {
+        if (e && e.name === 'AbortError') { setHint('اتلغى الحفظ.', ''); }
+        else { downloadBlob(blob, item.filename); setHint('اتحفظ في الملفات.', 'ok'); }
+      }
+    } else {
+      downloadBlob(blob, item.filename);
+      setHint('اتحفظ في التنزيلات.', 'ok');
+    }
+  } catch (e) {
+    try { video.remove(); } catch (_) {}
+    setHint(e && e.message ? e.message : 'مش قادر أشيل الصوت من الفيديو ده.', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+/* ============ الحفظ ============ */
+async function save(item, btn, row) {
+  if (item.hls) { window.open(item.url, '_blank', 'noopener'); return; }
+  if (item.ringtone && !item.demo) { makeRingtone(item, btn); return; }
+  if (item.mutedOf && !item.demo) { makeMuted(item, btn); return; }
+  if (item.demo) { setHint('ده عرض للشكل بس. حط لينك حقيقي وجرب.', ''); return; }
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'بيحمّل…';
+  setHint('بنحمّل الملف…', '');
+  try {
+    const resp = await fetch(item.url, { mode: 'cors' });
+    if (!resp.ok) throw new Error('http ' + resp.status);
+    const total = Number(resp.headers.get('content-length') || 0);
+    const type = resp.headers.get('content-type') || 'video/mp4';
+    let blob;
+    if (resp.body && resp.body.getReader) {
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+        showProgress(row, total ? (got / total) * 100 : Math.min(95, got / 400000));
+      }
+      blob = new Blob(chunks, { type });
+    } else {
+      blob = await resp.blob();
+    }
+    showProgress(row, 100);
+
+    const file = new File([blob], item.filename, { type: blob.type || 'video/mp4' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: item.filename });
+        setHint('تم. اختار «حفظ الفيديو» أو «حفظ في الملفات» من القائمة.', 'ok');
+      } catch (e) {
+        if (e && e.name === 'AbortError') { setHint('اتلغى الحفظ.', ''); }
+        else { downloadBlob(blob, item.filename); setHint('اتحفظ في الملفات.', 'ok'); }
+      }
+    } else {
+      downloadBlob(blob, item.filename);
+      setHint('اتحفظ في التنزيلات.', 'ok');
+    }
+  } catch (e) {
+    setHint('مش قادر أسحب الملف مباشرة. فتحته في تاب جديد: دوس زر المشاركة ← حفظ في الملفات.', '');
+    window.open(item.url, '_blank', 'noopener');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+/* ============ الأحداث ============ */
+goBtn.addEventListener('click', async () => {
+  const raw = input.value.trim();
+  if (!raw) { setHint('حط اللينك الأول.', 'err'); input.focus(); return; }
+  clearResult();
+  goBtn.disabled = true;
+  const label = goBtn.textContent;
+  goBtn.innerHTML = '<span class="spin"></span>بيدوّر على الصوت…';
+  setHint('بنشوف اللينك…', '');
+  try {
+    const data = await resolve(raw);
+    render(data, raw);
+    setHint('لقيته. دوس «جهّز».', 'ok');
+  } catch (e) {
+    setHint(e && e.message ? e.message : 'حصلت مشكلة. جرّب تاني.', 'err');
+  } finally {
+    goBtn.disabled = false;
+    goBtn.textContent = label;
+  }
+});
+
+input.addEventListener('keydown', (e) => { if (e.key === 'Enter') goBtn.click(); });
+input.addEventListener('input', clearResult);
+
+pasteBtn.addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text) { input.value = text.trim(); input.focus(); clearResult(); }
+  } catch (e) {
+    setHint('سفاري مش سايبلي أوصل للحافظة. الصق اللينك بإيدك في الخانة.', '');
+    input.focus();
+  }
+});
+
+/* ============ وضع العرض (للمعاينة فقط) ============ */
+if (location.hash === '#demo' || location.hash === '#demo-open') {
+  render({
+    title: 'ده شكل النتيجة لما اللينك يشتغل: عنوان الفيديو بيظهر هنا',
+    author: '@example',
+    items: [
+      { url: 'about:blank', filename: 'demo.mp4', label: 'الفيديو (أعلى جودة)', note: '1080p · 12 ميجا', demo: true },
+      { url: 'about:blank', filename: 'demo_720.mp4', label: 'الفيديو (720p)', note: '7 ميجا', demo: true },
+      { url: 'about:blank', filename: 'demo_480.mp4', label: 'الفيديو (480p)', note: '4 ميجا', demo: true },
+      { url: 'about:blank', filename: 'demo.mp3', label: 'الصوت بس (MP3)', note: 'من غير فيديو', demo: true },
+      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (أول 30 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'first' }, demo: true },
+      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (تاني 30 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'second' }, demo: true },
+      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (آخر 30 ثانية)', note: 'M4R جاهزة للنغمات', ringtone: { audioUrl: 'about:blank', segment: 'last' }, demo: true },
+      { url: 'about:blank', filename: 'demo.m4r', label: 'نغمة ايفون (من اختيارك)', note: 'حدد البداية والنهاية بالثواني', ringtone: { audioUrl: 'about:blank', segment: 'custom' }, demo: true }
+    ]
+  }, 'https://tiktok.com/@example/video/123');
+  setHint('لقيته. دوس «جهّز».', 'ok');
+}
+if (location.hash === '#demo-open') {
+  const det = result.querySelector('details.more');
+  if (det) det.open = true;
+}
+</script>
+</body>
+</html>
